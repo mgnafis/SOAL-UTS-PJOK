@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Latihan Soal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.success {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #f44336, #da190b);
+        }
+
+        .question-container {
+            margin-bottom: 30px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.2rem;
+        }
+
+        .question-progress {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .question-image {
+            max-width: 100%;
+            height: auto;
+            margin: 15px 0;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .options {
+            list-style: none;
+            margin-top: 20px;
+        }
+
+        .option {
+            margin: 12px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .option.selected {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .option.correct {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d2e;
+        }
+
+        .option.incorrect {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 25px;
+            display: inline-block;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border-radius: 20px;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .score {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 15px;
+        }
+
+        .score h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .score p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #ddd;
+        }
+
+        .result-item.correct {
+            border-left-color: #4caf50;
+            background: #e8f5e8;
+        }
+
+        .result-item.incorrect {
+            border-left-color: #f44336;
+            background: #ffebee;
+        }
+
+        .result-status {
+            font-weight: bold;
+            padding: 5px 15px;
+            border-radius: 15px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .result-status.correct {
+            background: #4caf50;
+        }
+
+        .result-status.incorrect {
+            background: #f44336;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 250px;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Aplikasi Latihan Soal</h1>
+            <p>Platform belajar interaktif dengan statistik lengkap</p>
+        </div>
+
+        <div class="card">
+            <div class="controls">
+                <button class="btn" id="startQuiz">Mulai Kuis</button>
+                <button class="btn" id="resetQuiz">Reset Kuis</button>
+                <button class="btn success" id="saveProgress">Simpan Progress</button>
+                <button class="btn danger" id="loadProgress">Muat Progress</button>
+            </div>
+
+            <div id="quizContainer" class="hidden">
+                <div class="question-container">
+                    <div class="question-header">
+                        <span class="question-number" id="questionNumber">Soal 1</span>
+                        <span class="question-progress" id="questionProgress">1 dari 5</span>
+                        <div class="timer" id="timer">00:00</div>
+                    </div>
+                    
+                    <div class="question-text" id="questionText"></div>
+                    <img id="questionImage" class="question-image hidden" />
+                    <ul class="options" id="optionsList"></ul>
+                </div>
+
+                <div class="navigation">
+                    <button class="btn" id="prevBtn">⬅️ Sebelumnya</button>
+                    <button class="btn" id="nextBtn">Selanjutnya ➡️</button>
+                    <button class="btn success hidden" id="finishBtn">🏁 Selesai</button>
+                </div>
+            </div>
+
+            <div id="results" class="results">
+                <div class="score">
+                    <h2 id="finalScore">0/0</h2>
+                    <p id="scorePercentage">0%</p>
+                    <p>Waktu: <span id="totalTime">00:00</span></p>
+                </div>
+                
+                <div id="resultsList"></div>
+                
+                <div class="controls">
+                    <button class="btn" id="restartQuiz">🔄 Ulangi Kuis</button>
+                    <button class="btn success" id="exportResults">📊 Export Hasil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data soal - Taruh soalnya disini dengan format yang sudah ditentukan
+        const questionsData = `
+1. Berikut yang dimaksud dengan menggiring bola di tempat adalah …
+
+a. Memantulkan bola di udara
+b. Memantulkan bola di lantai dengan satu tangan*
+c. Menggiring bola sambil berlari
+d. Mengoper bola ke pemain lain
+e. Menggiring bola dengan kedua tangan
+
+2. Tujuan utama latihan menggiring bola sambil berlari adalah …
+
+a. Menghindari kontak fisik dengan lawan
+b. Mengatur tempo permainan
+c. Melatih kecepatan tangan
+d. Menyerang pertahanan lawan*
+e. Meningkatkan ketepatan lemparan
+
+3. Dalam latihan mengoper dan menangkap bola dengan formasi segitiga, jumlah pemain yang terlibat adalah …
+
+a. 2 pemain
+b. 3 pemain*
+c. 4 pemain
+d. 5 pemain
+e. 6 pemain
+
+4. Saat menggiring bola tinggi, di mana bola dipantulkan …
+
+a. Di bawah kaki
+b. Setinggi pinggang*
+c. Di atas kepala
+d. Di depan dada
+e. Di samping pinggul
+
+5. Berikut yang dimaksud dengan menggiring bola rendah adalah …
+
+a. Bola dipantulkan setinggi kepala
+b. Bola dipantulkan dekat tanah*
+c. Bola dipantulkan ke arah pemain lain
+d. Bola dipantulkan menggunakan kedua tangan
+e. Bola dipantulkan ke atas dengan kekuatan tinggi
+
+6. Teknik menembak yang sering dilakukan dalam bola basket adalah …
+
+a. Tembakan dari samping
+b. Tembakan kaitan
+c. Tembakan meloncat dengan 2 tangan
+d. Tembakan lay-up*
+e. Tembakan satu tangan di atas kepala
+
+7. Perhatikan tahapan gerak berikut!
+(1) Lemparan diawali dengan menarik bola ke dada untuk mengambil awalan.
+(2) Luruskan kedua siku tangan dan ambil awalan.
+(3) Pemain berdiri dengan kedua kaki dibuka selebar bahu, lutut sedikit ditekuk, badan agak condong ke depan, dan menghadap sasaran.
+(4) Kedua tangan memegang bola di depan dada, siku lengan dibengkokkan.
+(5) Kemudian, tolakkan bola lurus ke depan dengan cara meluruskan siku, dibantu lecutan pergelangan tangan serta dorongan dari bahu.
+(6) Kemudian, tolakkan bola lurus ke depan dengan meluruskan kedua siku.
+Tahapan melakukan chest pass yang tepat adalah …
+
+a. (1)–(6)–(2)–(5)–(3)–(4)
+b. (2)–(5)–(3)–(4)–(1)–(6)
+c. (3)–(4)–(1)–(6)–(2)–(5)*
+d. (4)–(1)–(6)–(2)–(5)–(3)
+e. (5)–(3)–(4)–(1)–(6)–(2)
+
+8. Jump ball dilakukan dalam bola basket adalah saat …
+
+a. Terjadi pelanggaran
+b. Memulai pertandingan*
+c. Terjadi bola pegang
+d. Ada pemain yang cedera
+e. Terjadi pelanggaran terhadap lawan
+
+9. Berikut yang tidak boleh dilakukan saat bermain bola basket adalah …
+
+a. Mendorong bola
+b. Memukul bola dengan telapak tangan terbuka
+c. Melemparkan bola ke segala arah
+d. Menggiring bola dengan dua tangan secara bersamaan*
+e. Bermain dengan cepat dan sportif
+
+10. Melempar bola dari jarak tertentu dengan maksud memasukkan bola ke ring disebut …
+
+a. Passing
+b. Dribbling
+c. Rebound
+d. Chest pass
+e. Shooting*
+
+11. Perhatikan latihan-latihan berikut!
+(1) Berlatih menembak
+(2) Melatih kekuatan otot kaki
+(3) Melatih loncatan agar kuat
+Ciri-ciri latihan di atas cara untuk melatih gerakan …
+
+a. Shooting
+b. Lay up
+c. Jump shoot*
+d. Three throws
+e. Passing
+
+12. Berikut merupakan yang tidak boleh dilakukan saat bermain bola basket adalah …
+
+a. Mendorong bola
+b. Memukul bola dengan telapak tangan terbuka
+c. Melemparkan bola ke segala arah
+d. Mendribble bola dengan dua tangan secara bersamaan*
+e. Melempar bola ke ring basket
+
+13. Perhatikan teknik berikut!
+(1) Passing
+(2) Dribbling
+(3) Shooting
+(4) Jumping
+(5) Stopping
+Teknik yang berguna untuk melewati lawan dan mendekati area pertahanan lawan dalam permainan bola basket adalah nomor …
+
+a. (1)
+b. (2)*
+c. (3)
+d. (4)
+e. (5)
+
+14. Operan ini umumnya sering digunakan oleh pemain-pemain yang memiliki postur tubuh tinggi, sehingga menyulitkan lawan untuk menggapai bola yang sedang dioper tersebut. Operan tersebut disebut …
+
+a. Chest pass
+b. Bounce pass
+c. Overhead pass*
+d. Hook pass
+e. Double bounce pass
+
+15. Salah satu pemain penyerang sedang melakukan penyerangan ke pertahanan lawan. Saat ia sedang mendribble bola, dia dilanggar oleh pemain bertahan lawan di luar daerah pertahanan lawan. Maka pemain tersebut akan mendapat tembakan bebas sebanyak … kali.
+
+a. 1*
+b. 2
+c. 3
+d. 4
+e. 5
+
+16. Perhatikan gambar berikut! (gambar pola cutting di lapangan)
+[IMG]soal16.png[/IMG]
+Teknik cutting dalam permainan bola basket di atas dinamakan …
+
+a. Angle cut
+b. Cross court reverse
+c. Under and out cut
+d. Scissor cut*
+e. Cutting
+
+17. Perhatikan gerakan-gerakan berikut!
+(1) Pegang bola dengan kedua tangan ditahan ke depan dada dan ujung jari kedua tangan.
+(2) Posisikan ibu jari di belakang bola dengan tangan dan ujung jari menyebar ke arah sisi bola.
+(3) Posisikan siku dekat dengan tubuh.
+(4) Letakkan kaki pada posisi triple threat dan tumpuan berat badan pada kaki yang belakang.
+Gerakan di atas adalah ciri-ciri dari melakukan …
+
+a. Chest pass*
+b. Under pass
+c. Passing
+d. Back pack
+e. Bounce pass
+
+18. Perhatikan gambar berikut! (gambar pemain melakukan tembakan ke ring dengan dua langkah)
+[IMG]soal18.png[/IMG]
+Gerakan yang dilakukan pada gambar di atas adalah …
+
+a. Lay up
+b. Melempar bola*
+c. Menembak dengan satu tangan
+d. Menangkap bola
+e. Menggiring bola
+
+19. Perhatikan gambar berikut! (gambar gerakan melempar bola dengan dua tangan dari depan dada)
+[IMG]soal19.png[/IMG]
+Gambar di atas merupakan gerak dalam permainan bola basket yaitu …
+
+a. Melempar setinggi dada
+b. Melempar melalui atas kepala*
+c. Melempar memantul
+d. Melempar ke atas
+e. Lemparan ke samping
+
+20. Perhatikan beberapa gerakan berikut!
+(1) Melempar bola
+(2) Passing atas
+(3) Menendang bola
+(4) Menangkap bola
+Dari beberapa gerakan di atas yang termasuk gerak pada permainan bola basket adalah …
+
+a. (1) dan (3)
+b. (2) dan (4)
+c. (3) dan (4)
+d. (1) dan (2)*
+e. (2) dan (3)
+
+21. Mengumpan bola dengan dua tangan dari depan dada dalam permainan bola basket disebut …
+
+a. Chest pass*
+b. Under pass
+c. Passing
+d. Back pack
+e. Stutter step
+
+22. Teknik yang digunakan mengoper bola jarak jauh dalam permainan bola basket adalah …
+
+a. Chest pass
+b. Side pass
+c. Overhead pass*
+d. Jeveline pass
+e. Bound pass
+
+23. Tujuan menggiring bola tinggi dalam bermain basket adalah …
+
+a. Mempercepat penyerangan*
+b. Mengontrol bola di daerah sendiri
+c. Memperlambat permainan
+d. Mengontrol bola di daerah lawan
+e. Menguasai bola lebih lama
+
+24. Keberhasilan suatu regu bola basket dalam pertandingan ditentukan oleh …
+
+a. Teknik yang sempurna
+b. Melakukan pola permainan yang baik
+c. Taktik yang jitu
+d. Keberhasilan dalam menembak bola*
+e. Strategi yang hebat
+
+25. Teknik menembak dalam bola basket yang didahului dengan melangkah dua langkah adalah …
+
+a. Tembakan satu tangan di atas kepala
+b. Tembakan lay-up*
+c. Tembakan meloncat dengan dua tangan
+d. Tembakan kaitan
+e. Tembakan dari samping
+
+26. Berikut yang harus dilakukan saat melakukan passing bawah adalah ….
+
+a. tubuh tetap tegak tanpa gerakan
+b. kedua tangan terpisah saat menerima bola
+c. lengan digerakkan secara bersamaan ke depan atas*
+d. pandangan diarahkan ke kaki
+e. bola dipukul menggunakan kaki
+
+27. Pada gerakan passing atas, bagian tangan yang digunakan untuk mendorong bola adalah ….
+
+a. ujung jari*
+b. telapak tangan
+c. pangkal jari-jari
+d. pergelangan
+e. siku
+
+28. Tujuan utama dari latihan kombinasi passing atas dan bawah adalah ….
+
+a. untuk meningkatkan kekuatan tangan
+b. untuk melatih kekuatan kaki
+c. untuk melatih ketepatan dalam menerima dan mengoper bola*
+d. untuk melatih teknik servis
+e. untuk menghindari tembakan
+
+29. Dalam latihan passing atas dan bawah berpasangan, berikut yang harus dilakukan setelah bola diterima adalah ….
+
+a. Lemparkan bola ke luar lapangan
+b. Kembalikan bola ke regu lawan
+c. Teruskan bola menggunakan gerakan passing*
+d. Diam dan menunggu instruksi
+e. Ganti posisi dengan pasangan
+
+30. Dalam latihan bola voli mini, cara melakukan permainan yang tepat adalah ….
+
+a. permainan dilakukan dengan jumlah anggota lebih dari 10
+b. regu tidak boleh bertahan
+c. dua regu masing-masing terdiri dari tiga pemain*
+d. bola hanya boleh dipukul dengan satu tangan
+e. tidak ada sistem skor dalam permainan
+
+31. Perhatikan gambar berikut!
+[IMG]soal6.png[/IMG]
+Dalam formasi di atas, yang bertugas sebagai setter berjumlah ….
+
+a. 1*
+b. 2
+c. 3
+d. 4
+e. 5
+
+32. Saat bermain bola voli, memukul bola ke lapangan lawan dari atas net dengan pukulan yang keras sehingga pihak lawan sulit untuk mengembalikannya disebut ….
+
+a. service
+b. smash*
+c. block
+d. pass
+e. dig
+
+33. Perhatikan teknik berikut!
+(1) Passing
+(2) Dribbling
+(3) Shooting
+(4) Jumping
+Teknik yang berguna untuk melewati lawan dan mendekati area pertahanan lawan dalam permainan bola basket adalah nomor ….
+
+a. (1)
+b. (2)*
+c. (3)
+d. (4)
+e. (5)
+
+34. Perhatikan komposisi pemain berikut!
+(1) SU harus bersilang dengan Sm5.
+(2) Selama Su dalam posisi di depan (tiga tempat), salah satu Sm1 atau Sm2 harus ada di posisi depan sebagai andalan.
+(3) Bila Su tidak dapat mengumpan, Sm terdekat dengan bola bertugas sebagai pengganti.
+(4) Dalam posisi 5 Sm – 1, tugas Su sangat berat.
+Komposisi pemain di atas adalah menerapkan formasi ….
+
+a. 4–1–1
+b. 4–2
+c. 5–1*
+d. 3–3
+e. 2–4
+
+35. Agar dapat bermain voli dengan baik diperlukan penguasaan teknik dasar yang baik pula, salah satunya adalah teknik dasar passing atas. Sebelum melakukan passing atas harus dilakukan agar dapat melakukan gerakan dengan baik dan benar, kedua kaki dibuka selebar bahu, kedua lutut sedikit ditekuk, kedua lengan di depan dada, posisi jari-jari menyerupai mangkuk. Posisi tersebut merupakan sikap ….
+
+a. pelaksanaan gerak passing atas
+b. posisi/sikap awal gerakan passing atas*
+c. pelaksanaan gerak passing bawah
+d. sikap awal gerakan passing bawah
+e. sikap akhir passing atas
+
+36. Dalam semua permainan kemenangan tentunya menjadi hal yang utama, begitu juga dalam permainan bola voli, karena itu dibutuhkan cara memainkan bola dengan efisien dan efektif sesuai dengan peraturan permainan yang berlaku untuk mencapai suatu hasil yang optimal dalam permainan bola voli yaitu ….
+
+a. strategi permainan*
+b. variasi permainan
+c. keterampilan permainan
+d. kombinasi permainan
+e. koordinasi gerak
+
+37. Dalam permainan bola voli, gerakan memukul bola sambil meloncat dekat net sekaligus cepat, ciri khas bola cepat dan menukik dengan maksud untuk mematikan permainan lawan, dinamakan gerakan ….
+
+a. smash
+b. block
+c. spike*
+d. passing
+e. dig
+
+38. Dalam permainan bola voli, gerakan kedua kaki terbuka, lutut ditekuk, kedua lengan lurus dijulurkan ke depan bawah dan tangan satukan kemudian atau berpegangan, ini merupakan gerakan ….
+
+a. servis
+b. passing atas
+c. passing bawah*
+d. block
+e. smash
+
+39. Perhatikan keterampilan dasar berikut!
+I. Menggiring, menembak, menghentikan, menyundul
+II. Menembak, menggiring, menendang, menghindar
+III. Passing, servis, dig atas, smash
+IV. Pukulan, gerakan kaki, service, sikap dan posisi badan
+Yang termasuk ke dalam keterampilan dasar bola voli adalah ….
+
+a. I
+b. II
+c. III*
+d. IV
+e. II dan IV
+
+40. Persatuan bola voli berdiri secara resmi di Indonesia. Dengan demikian, waktu itu mulai ada beberapa klub bola voli mulai bermunculan di kota-kota besar. Fenomena ini lalu direspon oleh pemerintah dengan didirikannya PBVSI. PBVSI adalah singkatan dari Persatuan Bola Voli Seluruh Indonesia. Organisasi ini berdiri pada tanggal ….
+
+a. 20 Januari 1955
+b. 28 Januari 1955*
+c. 22 Juni 1955
+d. 20 Juni 1955
+e. 25 Juni 1955
+
+41. Perhatikan beberapa pernyataan berikut!
+(1) Passing merupakan gerak dasar permainan bola voli.
+(2) Servis merupakan gerak memulai pertandingan bola voli.
+(3) Smash merupakan gerak serangan pada permainan bola voli.
+(4) Di atas merupakan gerak penyerangan pada bola voli.
+Dari beberapa pernyataan di atas yang paling tepat adalah ….
+
+a. (1) dan (2)
+b. (2) dan (4)
+c. (1) dan (3)
+d. (3) dan (4)
+e. (1), (2), dan (3)*
+
+42. Berdiri dengan kedua kaki dibuka selebar bahu (depan belakang) di belakang garis lapangan, bola dipegang dengan salah satu tangan di depan pinggang, salah satu lengan diulurkan ke belakang bawah badan dengan tangan menggenggam. Gerakan tersebut merupakan ….
+
+a. sikap awal gerakan passing bawah
+b. pelaksanaan gerak servis bawah
+c. sikap awal gerakan servis bawah*
+d. pelaksanaan gerak passing bawah
+e. sikap akhir servis
+
+43. Berdiri dengan kedua kaki sedikit ditekuk/jongkok dan dibuka selebar bahu, kedua lengan lurus depan serong ke bawah, kedua tangan disatukan, pandangan ke depan ke arah bola. Gerakan tersebut adalah …. pada permainan bola voli.
+
+a. pelaksanaan gerak passing bawah*
+b. posisi/sikap awal passing bawah
+c. pelaksanaan gerak passing atas
+d. posisi/sikap awal passing atas
+e. sikap awal servis
+
+44. Passing bawah dalam bola voli salah satu teknik dasar yang harus dikuasai. Teknik dasar tersebut meliputi posisi/sikap awal, pelaksanaan gerak, dan posisi/sikap akhir gerak. Dalam pelaksanaan gerakan passing bawah yang benar pada waktu melakukan gerakan passing bawah pada permainan bola voli adalah ….
+
+a. pada pergelangan tangan
+b. pada ujung tangan
+c. pada lengan di atas siku
+d. pada lengan diantara pergelangan tangan dan siku*
+e. pada ujung jari tangan
+
+45. Perhatikan tabel berikut! 
+[IMG]soal21.png[/IMG]
+Berdasarkan tabel tersebut yang cocok untuk menjadi libero yaitu ….
+
+a. Bima*
+b. Roni
+c. Anjar
+d. Andri
+e. Bima dan Andri
+
+46. Salah satu posisi pemain bola voli yang memiliki keistimewaan dapat keluar masuk dalam pertandingan namun tidak diijinkan untuk melakukan smash. Namun apabila bola ingin melewati daerah pertahanan lawan maka dapat melakukan passing bawah maupun passing atas. Posisi tersebut dalam bola voli dinamakan ….
+
+a. tosser
+b. spiker
+c. libero*
+d. defender
+e. setter
+
+47. Dalam permainan bola voli, servis (service) adalah pukulan awal dari luar lapangan untuk memulai rally dalam pertandingan. Pada empat jenis servis yang bisa dilakukan. Bila pemain ingin menukikkan bola dari atas ke bawah, maka pemain tersebut menggunakan servis ….
+
+a. samping
+b. bawah
+c. atas*
+d. belakang
+e. hook
+
+48. Perhatikan beberapa pernyataan berikut!
+(1) Pukulan servis dilakukan untuk memulai pertandingan.
+(2) Pukulan smash digunakan untuk melakukan serangan, sedangkan untuk mengumpan pada teman.
+(3) Pukulan passing digunakan untuk menerima atau mengoper bola, bukan untuk menyerang lawan.
+(4) Di atas digunakan untuk menahan serangan lawan.
+Dari beberapa pernyataan di atas yang benar adalah ….
+
+a. (1) dan (3)*
+b. (1) dan (4)
+c. (2) dan (3)
+d. (2) dan (4)
+e. (3) dan (4)
+
+49. Perhatikan macam-macam latihan berikut!
+(1) Lakukanlah passing atas berulang-ulang dengan memantulkannya ke tembok.
+(2) Perhatikan bola tepat pada telapak jari-jari tangan.
+(3) Jari-jari tangan lemas, bukan berotot.
+(4) Bisa lakukan push-up dengan jari untuk menambah kekuatan jari.
+(5) Lakukanlah lompat tali untuk melatih kelincahan mengejar bola passing yang kurang sempurna.
+Latihan di atas adalah cara yang baik untuk menjadi ….
+
+a. setter*
+b. hitters
+c. libero
+d. spiker
+e. tosser
+
+50. Perhatikan macam-macam gerakan berikut!
+(1) Sebelum melakukan gerakan awalan, smasher bergerak keluar lapangan mendekati tiang net.
+(2) Smasher melakukan gerakan dengan arah pararel dengan jaring.
+(3) Saat bola sampai di atas jaring dengan ketinggian optimal, maka smasher dengan secepatnya melompat dan memukul bola.
+Langkah-langkah di atas adalah cara melakukan smash jenis ….
+
+a. open*
+b. semi
+c. quick
+d. straight
+e. semi open
+
+--Taruh soalnya disini--
+        `;
+
+        class QuizApp {
+            constructor() {
+                this.questions = [];
+                this.currentQuestionIndex = 0;
+                this.userAnswers = [];
+                this.startTime = null;
+                this.timerInterval = null;
+                this.isQuizFinished = false;
+                
+                this.initializeElements();
+                this.parseQuestions();
+                this.bindEvents();
+            }
+
+            initializeElements() {
+                this.startBtn = document.getElementById('startQuiz');
+                this.resetBtn = document.getElementById('resetQuiz');
+                this.saveBtn = document.getElementById('saveProgress');
+                this.loadBtn = document.getElementById('loadProgress');
+                this.quizContainer = document.getElementById('quizContainer');
+                this.resultsContainer = document.getElementById('results');
+                this.questionNumber = document.getElementById('questionNumber');
+                this.questionProgress = document.getElementById('questionProgress');
+                this.questionText = document.getElementById('questionText');
+                this.questionImage = document.getElementById('questionImage');
+                this.optionsList = document.getElementById('optionsList');
+                this.prevBtn = document.getElementById('prevBtn');
+                this.nextBtn = document.getElementById('nextBtn');
+                this.finishBtn = document.getElementById('finishBtn');
+                this.timer = document.getElementById('timer');
+                this.finalScore = document.getElementById('finalScore');
+                this.scorePercentage = document.getElementById('scorePercentage');
+                this.totalTime = document.getElementById('totalTime');
+                this.resultsList = document.getElementById('resultsList');
+                this.restartBtn = document.getElementById('restartQuiz');
+                this.exportBtn = document.getElementById('exportResults');
+            }
+
+            parseQuestions() {
+                const lines = questionsData.trim().split('\n').filter(line => line.trim() !== '');
+                let currentQuestion = null;
+                
+                for (let line of lines) {
+                    line = line.trim();
+                    if (line === '--Taruh soalnya disini--') continue;
+                    
+                    // Check if it's a question (starts with number)
+                    const questionMatch = line.match(/^(\d+)\.\s*(.+)/);
+                    if (questionMatch) {
+                        if (currentQuestion) {
+                            this.questions.push(currentQuestion);
+                        }
+                        currentQuestion = {
+                            number: parseInt(questionMatch[1]),
+                            text: questionMatch[2],
+                            options: [],
+                            correctAnswer: null,
+                            image: null
+                        };
+                    }
+                    // Check for image
+                    else if (line.includes('[IMG]') && line.includes('[/IMG]')) {
+                        const imgMatch = line.match(/\[IMG\](.+?)\[\/IMG\]/);
+                        if (imgMatch && currentQuestion) {
+                            currentQuestion.image = imgMatch[1];
+                        }
+                    }
+                    // Check if it's an option (starts with letter)
+                    else if (/^[a-e]\.\s*/.test(line) && currentQuestion) {
+                        const optionMatch = line.match(/^([a-e])\.\s*(.+?)(\*?)$/);
+                        if (optionMatch) {
+                            const letter = optionMatch[1];
+                            const text = optionMatch[2];
+                            const isCorrect = optionMatch[3] === '*';
+                            
+                            currentQuestion.options.push({
+                                letter: letter,
+                                text: text,
+                                isCorrect: isCorrect
+                            });
+                            
+                            if (isCorrect) {
+                                currentQuestion.correctAnswer = letter;
+                            }
+                        }
+                    }
+                    // If it's a continuation of question text
+                    else if (currentQuestion && currentQuestion.options.length === 0) {
+                        currentQuestion.text += ' ' + line;
+                    }
+                }
+                
+                // Add the last question
+                if (currentQuestion) {
+                    this.questions.push(currentQuestion);
+                }
+                
+                // Initialize user answers array
+                this.userAnswers = new Array(this.questions.length).fill(null);
+            }
+
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startQuiz());
+                this.resetBtn.addEventListener('click', () => this.resetQuiz());
+                this.saveBtn.addEventListener('click', () => this.saveProgress());
+                this.loadBtn.addEventListener('click', () => this.loadProgress());
+                this.prevBtn.addEventListener('click', () => this.previousQuestion());
+                this.nextBtn.addEventListener('click', () => this.nextQuestion());
+                this.finishBtn.addEventListener('click', () => this.finishQuiz());
+                this.restartBtn.addEventListener('click', () => this.restartQuiz());
+                this.exportBtn.addEventListener('click', () => this.exportResults());
+            }
+
+            startQuiz() {
+                this.startTime = new Date();
+                this.isQuizFinished = false;
+                this.startTimer();
+                this.showQuestion();
+                
+                this.quizContainer.classList.remove('hidden');
+                this.resultsContainer.style.display = 'none';
+            }
+
+            resetQuiz() {
+                this.currentQuestionIndex = 0;
+                this.userAnswers = new Array(this.questions.length).fill(null);
+                this.isQuizFinished = false;
+                this.stopTimer();
+                
+                this.quizContainer.classList.add('hidden');
+                this.resultsContainer.style.display = 'none';
+            }
+
+            showQuestion() {
+                if (this.questions.length === 0) return;
+                
+                const question = this.questions[this.currentQuestionIndex];
+                
+                this.questionNumber.textContent = `Soal ${question.number}`;
+                this.questionProgress.textContent = `${this.currentQuestionIndex + 1} dari ${this.questions.length}`;
+                this.questionText.textContent = question.text;
+                
+                // Handle image
+                if (question.image) {
+                    this.questionImage.src = question.image;
+                    this.questionImage.classList.remove('hidden');
+                } else {
+                    this.questionImage.classList.add('hidden');
+                }
+                
+                // Clear and populate options
+                this.optionsList.innerHTML = '';
+                question.options.forEach(option => {
+                    const li = document.createElement('li');
+                    li.className = 'option';
+                    if (this.userAnswers[this.currentQuestionIndex] === option.letter) {
+                        li.classList.add('selected');
+                    }
+                    
+                    li.innerHTML = `<span class="option-label">${option.letter}.</span>${option.text}`;
+                    
+                    li.addEventListener('click', () => {
+                        if (this.isQuizFinished) return;
+                        
+                        // Remove selection from other options
+                        document.querySelectorAll('.option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        
+                        // Add selection to clicked option
+                        li.classList.add('selected');
+                        
+                        // Store user answer
+                        this.userAnswers[this.currentQuestionIndex] = option.letter;
+                    });
+                    
+                    this.optionsList.appendChild(li);
+                });
+                
+                // Update navigation buttons
+                this.prevBtn.disabled = this.currentQuestionIndex === 0;
+                this.nextBtn.classList.toggle('hidden', this.currentQuestionIndex === this.questions.length - 1);
+                this.finishBtn.classList.toggle('hidden', this.currentQuestionIndex !== this.questions.length - 1);
+            }
+
+            previousQuestion() {
+                if (this.currentQuestionIndex > 0) {
+                    this.currentQuestionIndex--;
+                    this.showQuestion();
+                }
+            }
+
+            nextQuestion() {
+                if (this.currentQuestionIndex < this.questions.length - 1) {
+                    this.currentQuestionIndex++;
+                    this.showQuestion();
+                }
+            }
+
+            finishQuiz() {
+                this.isQuizFinished = true;
+                this.stopTimer();
+                this.showResults();
+            }
+
+            showResults() {
+                const endTime = new Date();
+                const totalTimeMs = endTime - this.startTime;
+                const totalTimeFormatted = this.formatTime(Math.floor(totalTimeMs / 1000));
+                
+                let correctCount = 0;
+                const results = [];
+                
+                this.questions.forEach((question, index) => {
+                    const userAnswer = this.userAnswers[index];
+                    const isCorrect = userAnswer === question.correctAnswer;
+                    
+                    if (isCorrect) correctCount++;
+                    
+                    results.push({
+                        questionNumber: question.number,
+                        questionText: question.text.substring(0, 100) + '...',
+                        userAnswer: userAnswer || 'Tidak dijawab',
+                        correctAnswer: question.correctAnswer,
+                        isCorrect: isCorrect
+                    });
+                });
+                
+                const percentage = Math.round((correctCount / this.questions.length) * 100);
+                
+                this.finalScore.textContent = `${correctCount}/${this.questions.length}`;
+                this.scorePercentage.textContent = `${percentage}%`;
+                this.totalTime.textContent = totalTimeFormatted;
+                
+                // Show detailed results
+                this.resultsList.innerHTML = '';
+                results.forEach(result => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = `result-item ${result.isCorrect ? 'correct' : 'incorrect'}`;
+                    
+                    resultItem.innerHTML = `
+                        <div>
+                            <strong>Soal ${result.questionNumber}:</strong> ${result.questionText}<br>
+                            <small>Jawaban Anda: ${result.userAnswer} | Jawaban Benar: ${result.correctAnswer}</small>
+                        </div>
+                        <span class="result-status ${result.isCorrect ? 'correct' : 'incorrect'}">
+                            ${result.isCorrect ? '✓ BENAR' : '✗ SALAH'}
+                        </span>
+                    `;
+                    
+                    this.resultsList.appendChild(resultItem);
+                });
+                
+                this.quizContainer.classList.add('hidden');
+                this.resultsContainer.style.display = 'block';
+            }
+
+            restartQuiz() {
+                this.resetQuiz();
+                this.startQuiz();
+            }
+
+            startTimer() {
+                this.timerInterval = setInterval(() => {
+                    if (this.startTime) {
+                        const now = new Date();
+                        const elapsed = Math.floor((now - this.startTime) / 1000);
+                        this.timer.textContent = this.formatTime(elapsed);
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+            }
+
+            formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+            }
+
+            saveProgress() {
+                const progressData = {
+                    currentQuestionIndex: this.currentQuestionIndex,
+                    userAnswers: this.userAnswers,
+                    startTime: this.startTime,
+                    isQuizFinished: this.isQuizFinished
+                };
+                
+                // Since we can't use localStorage, we'll create a downloadable file
+                const dataStr = JSON.stringify(progressData, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `quiz_progress_${new Date().toISOString().slice(0,10)}.json`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+                alert('Progress berhasil disimpan sebagai file download!');
+            }
+
+            loadProgress() {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = '.json';
+                
+                input.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const progressData = JSON.parse(e.target.result);
+                            
+                            this.currentQuestionIndex = progressData.currentQuestionIndex || 0;
+                            this.userAnswers = progressData.userAnswers || new Array(this.questions.length).fill(null);
+                            this.startTime = progressData.startTime ? new Date(progressData.startTime) : new Date();
+                            this.isQuizFinished = progressData.isQuizFinished || false;
+                            
+                            if (this.isQuizFinished) {
+                                this.showResults();
+                            } else {
+                                this.startTimer();
+                                this.showQuestion();
+                                this.quizContainer.classList.remove('hidden');
+                                this.resultsContainer.style.display = 'none';
+                            }
+                            
+                            alert('Progress berhasil dimuat!');
+                        } catch (error) {
+                            alert('Error memuat file: ' + error.message);
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+                
+                input.click();
+            }
+
+            exportResults() {
+                if (!this.isQuizFinished) {
+                    alert('Selesaikan kuis terlebih dahulu!');
+                    return;
+                }
+                
+                const endTime = new Date();
+                const totalTimeMs = endTime - this.startTime;
+                const totalTimeFormatted = this.formatTime(Math.floor(totalTimeMs / 1000));
+                
+                let correctCount = 0;
+                let reportText = '=== HASIL KUIS ===\n\n';
+                
+                this.questions.forEach((question, index) => {
+                    const userAnswer = this.userAnswers[index];
+                    const isCorrect = userAnswer === question.correctAnswer;
+                    
+                    if (isCorrect) correctCount++;
+                    
+                    reportText += `Soal ${question.number}: ${question.text}\n`;
+                    reportText += `Jawaban Anda: ${userAnswer || 'Tidak dijawab'}\n`;
+                    reportText += `Jawaban Benar: ${question.correctAnswer}\n`;
+                    reportText += `Status: ${isCorrect ? 'BENAR' : 'SALAH'}\n\n`;
+                });
+                
+                const percentage = Math.round((correctCount / this.questions.length) * 100);
+                reportText += `=== RINGKASAN ===\n`;
+                reportText += `Skor: ${correctCount}/${this.questions.length} (${percentage}%)\n`;
+                reportText += `Waktu: ${totalTimeFormatted}\n`;
+                reportText += `Tanggal: ${new Date().toLocaleString('id-ID')}\n`;
+                
+                const blob = new Blob([reportText], {type: 'text/plain'});
+                const url = URL.createObjectURL(blob);
+                
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `hasil_kuis_${new Date().toISOString().slice(0,10)}.txt`;
+                link.click();
+                
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        // Initialize the quiz app when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new QuizApp();
+        });
+    </script>
+</body>
+</html>
